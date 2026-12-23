@@ -21,19 +21,19 @@ FP = {
 PARTS = {
  # --- connectors ---
  'J1': ('MF6','X1 pedal', {1:'VPA_IN',2:'VPA2_IN',3:'VPA_OUT',4:'VPA2_OUT',5:'VC',6:'E2'}),
- 'J2': ('MF8','X2 12V', {1:'+12V_IN',2:'GND',3:'ST1',4:'STP',5:'CCS',6:'SPD'}),
+ 'J2': ('MF8','X2 12V', {1:'+12V_IN',2:'GND',3:'ST1',4:'STP',5:'CCS',6:'SPD',7:'GND'}),   # 7 = second ground wire
  # --- power ---
  'D1': ('D201','1N5822', {1:'VBAT',2:'+12V_IN'}),            # 1=K, 2=A
  'D4': ('SMB','P6SMB24CA', {1:'VBAT',2:'GND'}),
  'PS1':('TSR','TSR1-2450', {1:'VBAT',2:'GND',3:'5V_DCDC'}),
  'D2': ('D201','1N5822', {1:'+5V',2:'5V_DCDC'}),
  # --- ESP32 D1 mini (inner rows) ---
- 'U1': ('ESP','ESP32-D1-MINI', {4:'CCS_ADC',6:'RELAY',8:'SCK_3V',10:'CS_3V',12:'MOSI_3V',16:'+3V3',
+ 'U1': ('ESP','ESP32-D1-MINI', {4:'CCS_ADC',6:'RELAY',8:'SCK_3V',10:'CS_3V',12:'MOSI_3V',16:'+3V3',18:'ST1_ADC',
                                  25:'SCL',27:'SDA',29:'SPD_OUT',31:'STP_OUT',33:'GND',35:'+5V'}),
  # --- DAC + level shifter, powered from the ECU's VC ---
  'U2': ('DIP14','MCP4922-E/P', {1:'VC',3:'CS_5V',4:'SCK_5V',5:'SDI_5V',8:'GND',9:'VC',10:'DAC_B',
                                 11:'VC',12:'GND',13:'VC',14:'DAC_A'}),
- 'U3': ('DIP14','74HCT125', {1:'GND',2:'SCK_3V',3:'SCK_5V',4:'GND',5:'MOSI_3V',6:'SDI_5V',7:'GND',
+ 'U3': ('DIP14','74AHCT125', {1:'GND',2:'SCK_3V',3:'SCK_5V',4:'GND',5:'MOSI_3V',6:'SDI_5V',7:'GND',
                               8:'CS_5V',9:'CS_3V',10:'GND',12:'GND',13:'GND',14:'VC'}),
  'C1': ('C','100n', {1:'VC',2:'GND'}),
  'C2': ('C','100n', {1:'VC',2:'GND'}),
@@ -46,6 +46,10 @@ PARTS = {
  'Q1': ('TO92','BC337-40', {1:'COIL_N',2:'RLY_B',3:'GND'}),
  'R1': ('R','1k', {1:'RELAY',2:'RLY_B'}),
  'R2': ('R','100k', {1:'RLY_B',2:'GND'}),
+ # --- ST1- sense: tells the firmware that the brake (or a broken wire) has dropped the relay ---
+ 'R19':('R','100k', {1:'ST1',2:'ST1_ADC'}),
+ 'R20':('R','27k', {1:'ST1_ADC',2:'GND'}),
+ 'C8': ('C','100n', {1:'ST1_ADC',2:'GND'}),
  # --- ADC (pedal, VC, E2) ---
  'U5': ('HDR10','ADS1115-M', {1:'+3V3',2:'GND',3:'SCL',4:'SDA',5:'GND',7:'ADC_A0',8:'ADC_A1',9:'ADC_A2',10:'E2'}),
  'R5': ('R','100k', {1:'VPA_IN',2:'ADC_A0'}),

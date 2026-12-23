@@ -1,5 +1,6 @@
 """Silkscreen: reference+value at the body centre, connector labels, module outlines, title."""
 import pcbnew
+import build
 from netlist import PARTS
 mm = pcbnew.FromMM
 
@@ -45,9 +46,11 @@ def apply(b):
         if ref.startswith('C'):
             ps = [p.GetPosition() for p in fp.Pads()]
             cx = pcbnew.ToMM(ps[0].x + ps[1].x) / 2; cy = pcbnew.ToMM(ps[0].y + ps[1].y) / 2
-            if abs(rot) in (0, 180): cy -= 1.8
+            if ref == 'C8': cy += 1.6   # no room above
+            elif abs(rot) in (0, 180): cy -= 1.8
             else: cx -= 2.0
             size = 0.8
+        if ref in ('D1', 'D2'): cx += 1.4   # clear of the cathode band
         if ref in ('U1', 'U5', 'J1', 'J2', 'K1', 'PS1', 'D4', 'Q1', 'D3'):
             r.SetVisible(False); continue
         r.SetText(lab)
@@ -59,11 +62,11 @@ def apply(b):
 
 def extras(b):
     # connector pinouts
-    text(b, 'X1 PEDÁL (E5)', 77.8, 39.4, 0.8, bold=True, just=-1)
-    for i, s in enumerate(['1 VPA be', '2 VPA2 be', '3 VPA ki', '4 VPA2 ki', '5 VC', '6 E2']):
+    text(b, 'X1 PEDAL (E5)', 77.8, 39.4, 0.8, bold=True, just=-1)
+    for i, s in enumerate(['1 VPA in', '2 VPA2 in', '3 VPA out', '4 VPA2 out', '5 VC', '6 E2']):
         text(b, s, 78.6, 41.0 + i * 1.35, 0.8, just=-1)  # overridden below if it collides
     text(b, 'X2 12V', 1.0, 21.6, 0.9, bold=True, just=-1)
-    for i, s in enumerate(['1 +B (E2-16)', '2 GND (E1)', '3 ST1- (E3-12)', '4 STP (E3-6)', '5 CCS (E3-22)', '6 SPD (E3-28)']):
+    for i, s in enumerate(['1 +B (E2-16)', '2 GND (E1)', '3 ST1- (E3-12)', '4 STP (E3-6)', '5 CCS (E3-22)', '6 SPD (E3-28)', '7 GND (2nd)']):
         text(b, s, 13.8, 30.4 + i * 1.3, 0.8, just=-1)
     # modules
     text(b, 'K1 G5V-2', 72.6, 46.0, 0.9, rot=90, bold=True)
@@ -73,12 +76,14 @@ def extras(b):
     text(b, 'D4 TVS', 31.8, 6.0, 0.8, rot=90)
     # ADS1115 module body
     rect(b, 64.2, 1.4, 81.6, 28.6)
-    text(b, 'U5 ADS1115 modul', 72.5, 13.0, 1.0, bold=True)
-    text(b, '1. láb (fent) = VDD', 72.5, 15.2, 0.8)
+    text(b, 'U5 ADS1115 module', 71.2, 13.0, 0.8, bold=True)
+    text(b, 'component side up', 71.2, 15.2, 0.8)
+    text(b, 'VDD >', 75.8, 26.36, 0.9, bold=True)
+    text(b, 'A3 >', 76.2, 3.5, 0.9, bold=True)
     # ESP32
     text(b, 'U1 ESP32 D1 mini', 47.0, 40.0, 1.2, bold=True)
-    text(b, 'csak a 2x10 belső sor', 47.0, 42.0, 0.8)
+    text(b, 'inner 2x10 rows only', 47.0, 42.0, 0.8)
     text(b, 'ANTENNA', 47.0, 29.4, 1.0)
     # title
-    text(b, 'IS200 tempomat v1.0', 14.0, 61.6, 1.0, bold=True)
-    text(b, '2026-12', 26.0, 61.6, 0.8)
+    text(b, f'IS200 cruise v{build.REV}', 13.8, 61.6, 1.0, bold=True)
+    text(b, '2026-12', 23.6, 61.6, 0.8)

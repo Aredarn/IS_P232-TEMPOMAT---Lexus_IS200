@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <hestore>
-  <!-- IS200 ESP32 cruise control, PCB v1.0 - exactly one unit, no spares -->
+  <!-- IS200 ESP32 cruise control, PCB v1.1 - exactly one unit, no spares -->
   <!-- Control -->
   <item cid="100.429.50" quantity="1"><![CDATA[U1 ESP32-D1-MINI development board]]></item>
   <item cid="100.477.35" quantity="1"><![CDATA[U2 MCP4922-E/P DAC, DIP14]]></item>
-  <item cid="100.215.74" quantity="1"><![CDATA[U3 74HCT125 level shifter, DIP14]]></item>
+  <item cid="100.429.91" quantity="1"><![CDATA[U3 SN74AHCT125N level shifter, DIP14]]></item>
   <item cid="100.430.37" quantity="1"><![CDATA[U4 LM393-CF comparator, DIP8]]></item>
   <item cid="100.417.98" quantity="1"><![CDATA[U5 ADS1115-M ADC module]]></item>
   <!-- Relay and driver -->
@@ -16,10 +16,11 @@
   <item cid="100.222.55" quantity="2"><![CDATA[D1, D2 1N5822 Schottky]]></item>
   <item cid="100.375.81" quantity="1"><![CDATA[D4 P6SMB24CAT3G TVS]]></item>
   <!-- Passives -->
-  <item cid="100.205.64" quantity="14"><![CDATA[100 K 1% metal film resistor (R2, R5-R16, R18)]]></item>
+  <item cid="100.205.64" quantity="15"><![CDATA[100 K 1% metal film resistor (R2, R5-R16, R18, R19)]]></item>
+  <item cid="100.205.51" quantity="1"><![CDATA[27 K 1% metal film resistor (R20)]]></item>
   <item cid="100.205.17" quantity="2"><![CDATA[1 K 1% metal film resistor (R1, R17)]]></item>
   <item cid="100.205.00" quantity="2"><![CDATA[220 R 1% metal film resistor (R3, R4)]]></item>
-  <item cid="100.259.92" quantity="7"><![CDATA[100 nF / 50V ceramic capacitor (C1-C7)]]></item>
+  <item cid="100.259.92" quantity="8"><![CDATA[100 nF / 50V ceramic capacitor (C1-C8)]]></item>
   <!-- Sockets, pin header -->
   <item cid="100.231.33" quantity="2"><![CDATA[DIL14 IC socket (U2, U3)]]></item>
   <item cid="100.231.32" quantity="1"><![CDATA[DIL08 IC socket (U4)]]></item>
