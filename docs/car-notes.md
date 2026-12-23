@@ -45,13 +45,15 @@ The ECU and the manual swap are therefore ruled out.
 | Clutch + | throttle control motor (T1) pin 3, wire R → ECU **E6-20 CL+** |
 | Clutch − | T1 pin 4, wire Y → ECU **E6-19 CL−** |
 | Motor | T1 pins 2 / 1 → ECU E6-8 M+ / E6-7 M− |
-| ETCS supply | battery → **ETCS fuse** (engine room No.1 R/B) → ECU **E5-7 BM** (wire L-W); 9–14 V expected (DI-109/110, P1127) |
+| ETCS supply | battery → **ETCS fuse** (engine room No.1 R/B) → ECU **E2-7 BM** (wire L-W); 9–14 V expected (DI-109/110, P1127) |
+
+**Pin note:** the P1127 drawing on DI-109 labels this pin "E5 7", but the ECU terminal table (DI-23) and the wiring diagram (EWD452E) both give **E2-7**. E5-7 is PRG, the EVAP valve (wire GR). It also shows 9–14 V with the ignition on, so measuring there looks good and proves nothing. Go by the wire colour: L-W on the **E2** plug.
 
 **Most likely cause: supply sag during cranking.** The starter's 100–200 A returns through the engine block and the ground straps. In Toyota cars the ECU grounds are usually on the engine (intake manifold). A tired or corroded ground strap or terminal can then shift the ECU ground up by 1–3 V while cranking. A weak ETCS fuse clip or BM path can do the same on the positive side. Either way the clutch current falls below 0.8 A. If cranking lasts longer than about 1.5 s, the code sets. A quick start doesn't set it, which explains why it only appears sometimes.
 
 **Suspects, in order:**
 1. Engine-to-body / battery ground straps and their terminals.
-2. The BM path: battery + → ETCS fuse and its clip → E5-7.
+2. The BM path: battery + → ETCS fuse and its clip → E2-7.
 3. Cranking duration: long cranking, for example when cold, makes it worse.
 4. The clutch harness, or the throttle motor and clutch assembly itself. Less likely: an intermittent contact rarely lasts 0.8–1.5 s.
 
@@ -59,8 +61,8 @@ The ECU and the manual swap are therefore ruled out.
 | Probe | Shows | OK if |
 |---|---|---|
 | Battery **negative post** (not body) → **engine block** | ground strap drop | < 0.3–0.5 V |
-| Battery **positive post** → **E5-7 (BM)** | BM path drop | < 0.5 V |
-| **E5-7 (BM)** → **ECU ground (E1)** | what the ECU really gets | ≥ 9 V |
+| Battery **positive post** → **E2-7 (BM)** | BM path drop | < 0.5 V |
+| **E2-7 (BM)** → **ECU ground (E1)** | what the ECU really gets | ≥ 9 V |
 | **CL+ → CL−** (E6-20 / E6-19) | PWM drive | if duty goes to max and current is still low, the supply is the problem |
 
 **Quick tests:**

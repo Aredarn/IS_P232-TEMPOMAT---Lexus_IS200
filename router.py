@@ -8,6 +8,7 @@ G = 0.2           # grid (mm)
 CLR = 0.25        # clearance (mm)
 MARGIN = 0.16     # discretisation margin (mm)
 VIA_D, VIA_DRILL = 0.8, 0.4
+HOLE_GAP = 0.3    # minimum hole-to-hole gap, also inside one net (mm)
 VIA_COST = 6.0
 LAYER_COST = [1.0, 1.0]
 TURN = 0.5
@@ -32,6 +33,7 @@ class Router:
         self.tracks = {}         # net -> list of (layer, [(x,y)...], hw)
         self.vias = {}           # net -> list of (x,y)
         self.trackmask = {}      # net -> bool mask (2,ny,nx)
+        self.holes = []          # pad holes: (x, y, radius)
         yy, xx = np.mgrid[0:self.ny, 0:self.nx]
         self.X = xx * G; self.Y = yy * G
         # edge
@@ -62,6 +64,8 @@ class Router:
                     m = (self.X - cx) ** 2 + (self.Y - cy) ** 2 <= r * r
                     self.cu[:, m] = -2
                     continue
+                if p.GetDrillSize().x > 0:
+                    self.holes.append((cx, cy, pcbnew.ToMM(max(p.GetDrillSize().x, p.GetDrillSize().y)) / 2))
                 poly = p.GetEffectivePolygon()
                 bb = poly.BBox()
                 x0, y0 = pcbnew.ToMM(bb.GetX()), pcbnew.ToMM(bb.GetY())
@@ -107,6 +111,12 @@ class Router:
             ok &= self.cu[l] != nid  # do not place a via on a pad/existing track (simplification)
         ok &= self.ko_dist >= VIA_D / 2 + MARGIN + 0.05
         ok &= self.edge_dist >= VIA_D / 2 + EDGE_CLR
+        holes = self.holes + [(x, y, VIA_DRILL / 2) for vs in self.vias.values() for x, y in vs]
+        for x, y, r in holes:
+            d = VIA_DRILL / 2 + r + HOLE_GAP; n = int(d / G) + 1
+            ix, iy = int(round(x / G)), int(round(y / G))
+            w = np.s_[max(0, iy - n):iy + n + 1, max(0, ix - n):ix + n + 1]
+            ok[w] &= (self.X[w] - x) ** 2 + (self.Y[w] - y) ** 2 >= d * d
         return ok
 
     # ---------- A* ----------
@@ -241,6 +251,14 @@ class Router:
         self.tracks.pop(nid, None); self.vias.pop(nid, None)
 
     # ---------- net routing ----------
+    def close_via(self, path):
+        """second via of the first pair in this path whose holes are closer than HOLE_GAP, or None"""
+        vias = self.path_to_geom(path)[1]
+        for i, u in enumerate(vias):
+            for v in vias[i + 1:]:
+                if math.hypot(u[0] - v[0], u[1] - v[1]) < VIA_DRILL + HOLE_GAP - 1e-9: return v
+        return None
+
     def route_net(self, nid, verbose=False):
         name = self.netname[nid]
         hw0 = POWER.get(name, HW_SIG)
@@ -268,9 +286,15 @@ class Router:
                 xs = [c[2] for c in tree_cells + tgt_cells]; ys = [c[1] for c in tree_cells + tgt_cells]
                 m = int(12 / G)
                 bbox = (min(xs) - m, min(ys) - m, max(xs) + m, max(ys) + m)
-                path = self.astar(nid, hw, tree_cells, tgt_cells, free, viaok, bbox)
-                if path is None:
-                    path = self.astar(nid, hw, tree_cells, tgt_cells, free, viaok, None)
+                for _ in range(8):
+                    path = self.astar(nid, hw, tree_cells, tgt_cells, free, viaok, bbox)
+                    if path is None:
+                        path = self.astar(nid, hw, tree_cells, tgt_cells, free, viaok, None)
+                    close = self.close_via(path) if path else None
+                    if close is None: break
+                    # two vias of this path are too close: forbid the second one and try again
+                    viaok &= (self.X - close[0]) ** 2 + (self.Y - close[1]) ** 2 > G * G
+                    path = None
                 if path: break
             if path is None:
                 if verbose: print('  FAIL', name, pads[i][3])

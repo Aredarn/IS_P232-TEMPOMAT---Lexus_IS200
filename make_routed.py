@@ -56,7 +56,7 @@ if __name__ == '__main__':
             if vm[iy, ix] and r.edge_dist[iy, ix] > 1.5:
                 stitch.append((ix * router.G, iy * router.G))
     r.vias.setdefault(gnd, []).extend(stitch)
-    print('varratvinek:', len(stitch))
+    print('stitching vias:', len(stitch))
     r.write(b)
     pcbnew.SaveBoard('tempomat_routed.kicad_pcb', b)
     b = pcbnew.LoadBoard('tempomat_routed.kicad_pcb')

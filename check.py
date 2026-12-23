@@ -1,4 +1,4 @@
-"""Courtyard overlap and board-edge check, plus a PNG render of the placement."""
+"""Courtyard overlap and board-edge check of the placement."""
 import sys, subprocess, pcbnew
 from build import W, H
 mm = pcbnew.ToMM

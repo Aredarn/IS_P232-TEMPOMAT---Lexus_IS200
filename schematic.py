@@ -56,7 +56,7 @@ def ic(d, xy, name, label, pins, w=4.0, spacing=1.0):
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'schematic.svg'
 with schemdraw.Drawing(file=OUT, show=False, canvas='svg' if OUT.endswith('.svg') else 'matplotlib', dpi=90) as d:
     d.config(unit=2.2)
-    title(d, (0, 33.5), 'IS200 ESP32 cruise control · schematic v1.0 (2026-12)   ·   blue names are net labels: nets with the same name are connected')
+    title(d, (0, 33.5), 'IS200 ESP32 cruise control · schematic v1.1 (2026-12)   ·   blue names are net labels: nets with the same name are connected')
 
     # ---------------- Connectors ----------------
     title(d, (0, 31.6), 'Connectors')
@@ -67,9 +67,9 @@ with schemdraw.Drawing(file=OUT, show=False, canvas='svg' if OUT.endswith('.svg'
     x2 = ic(d, (7.4, 26.6), 'X2', 'Micro-Fit 8p (12 V signals)', [
         ('right', 1, '1', '+12V_IN'), ('right', 2, '2', 'GND'), ('right', 3, '3', 'ST1'),
         ('right', 4, '4', 'STP'), ('right', 5, '5', 'CCS'), ('right', 6, '6', 'SPD'),
-        ('right', 7, '7', None), ('right', 8, '8', None)], w=1.4, spacing=0.8)
+        ('right', 7, '7', 'GND'), ('right', 8, '8', None)], w=1.4, spacing=0.8)
     d.add(elm.Label().at((-0.2, 22.0)).label('X1 (to E5):\n1–2 in from the pedal\n3–4 out to the ECU\n5 VC (E5-2)\n6 E2 (E5-18)', halign='left', fontsize=8, color='#555'))
-    d.add(elm.Label().at((5.6, 21.6)).label('X2: 1 +B (E2-16, 1 A fuse)\n2 GND (E5-17)  3 ST1− (E3-12)\n4 STP (E3-6)  5 CCS (E3-22)\n6 SPD (E3-28)  7–8 free', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((5.6, 21.6)).label('X2: 1 +B (E2-16, 1 A fuse)\n2 GND (E5-17)  3 ST1− (E3-12)\n4 STP (E3-6)  5 CCS (E3-22)\n6 SPD (E3-28)  7 GND, second wire\n8 free', halign='left', fontsize=8, color='#555'))
 
     # ---------------- Power ----------------
     title(d, (12.5, 31.6), 'Power: +B → 5 V')
@@ -96,7 +96,7 @@ with schemdraw.Drawing(file=OUT, show=False, canvas='svg' if OUT.endswith('.svg'
     d.add(elm.Label().at((12.6, 25.2)).label('D2: USB does not back-feed the DC-DC;\non the bench it also runs from USB (the DAC is dead without VC).', halign='left', fontsize=8, color='#555'))
 
     # ---------------- Relay + driver ----------------
-    title(d, (32.5, 31.6), 'Relay: pedal ↔ DAC, brake releases it in hardware')
+    title(d, (32.5, 31.6), 'Relay: pedal ↔ DAC, brake releases it in hardware; ST1− sense')
     box(d, 32.1, 13.0, 55.6, 31.2)
     # coil
     tag(d, (36.0, 29.4), 'ST1 (X2-3)', 'up', 0.5)
@@ -122,6 +122,17 @@ with schemdraw.Drawing(file=OUT, show=False, canvas='svg' if OUT.endswith('.svg'
     tag(d, r1.end, 'RELAY (GPIO26)', 'left', 0.4)
     d.add(elm.Label().at((36.5, coil.end[1] + 0.25)).label('COIL_N', halign='left', fontsize=7, color='#777'))
     d.add(elm.Label().at((32.6, 16.2)).label('ST1− = NC contact of the brake switch: brake\npressed → no 12 V on the coil\n→ relay releases, the pedal goes\nto the ECU, independent of software.', halign='left', fontsize=8, color='#555'))
+    # ST1- sense for the firmware
+    tag(d, (34.6, 21.6), 'ST1', 'up', 0.4)
+    r19 = d.add(elm.Resistor().at((34.6, 21.6)).down().length(2.0)); d.add(elm.Label().at((34.15, 20.6)).label('R19\n100k', halign='right', fontsize=8))
+    d.add(elm.Dot()); sn = r19.end
+    r20 = d.add(elm.Resistor().at(sn).down().length(2.0)); d.add(elm.Label().at((34.15, sn[1] - 1.0)).label('R20\n27k', halign='right', fontsize=8))
+    gnd(d, r20.end)
+    d.add(elm.Line().at(sn).right().length(1.2)); sc = d.here
+    d.add(elm.Dot())
+    c8 = d.add(elm.Capacitor().at(sc).down().length(1.4)); d.add(elm.Label().at((sc[0] + 0.45, sc[1] - 0.7)).label('C8\n100n', halign='left', fontsize=8))
+    gnd(d, c8.end)
+    tag(d, sc, 'ST1_ADC (IO13)', 'right', 0.5)
     # contacts
     for i, (com, nc, no, rr, dac, lab) in enumerate([
             ('VPA_OUT', 'VPA_IN', 'VPA_DAC', 'R3', 'DAC_A', 'K1a (4-6-8)'),
@@ -145,7 +156,7 @@ with schemdraw.Drawing(file=OUT, show=False, canvas='svg' if OUT.endswith('.svg'
         ('left', 8, 'LDAC', 'GND'), ('left', 9, 'SHDN', 'VC'),
         ('right', 14, 'VOUTA', 'DAC_A'), ('right', 13, 'VREFA', 'VC'), ('right', 10, 'VOUTB', 'DAC_B'),
         ('right', 11, 'VREFB', 'VC'), ('right', 12, 'VSS', 'GND')], w=3.0, spacing=0.75)
-    u3 = ic(d, (61.8, 22.0), 'U3', '74HCT125', [
+    u3 = ic(d, (61.8, 22.0), 'U3', '74AHCT125', [
         ('left', 2, '1A', 'SCK_3V'), ('left', 5, '2A', 'MOSI_3V'), ('left', 9, '3A', 'CS_3V'), ('left', 12, '4A', 'GND'),
         ('right', 3, '1Y', 'SCK_5V'), ('right', 6, '2Y', 'SDI_5V'), ('right', 8, '3Y', 'CS_5V'), ('right', 11, '4Y', None),
         ('bottom', 7, 'GND', 'GND'), ('top', 14, 'VCC', 'VC')], w=2.6, spacing=0.75)
@@ -200,7 +211,7 @@ with schemdraw.Drawing(file=OUT, show=False, canvas='svg' if OUT.endswith('.svg'
     box(d, 56.5, 0.0, 80.0, 11.2)
     u1 = ic(d, (73.4, 5.6), 'U1', 'ESP32-D1-MINI', [
         ('left', 4, 'IO36', 'CCS_ADC'), ('left', 6, 'IO26', 'RELAY'), ('left', 8, 'IO18', 'SCK_3V'), ('left', 10, 'IO19', 'CS_3V'),
-        ('left', 12, 'IO23', 'MOSI_3V'), ('left', 16, '3V3', '+3V3'),
+        ('left', 12, 'IO23', 'MOSI_3V'), ('left', 16, '3V3', '+3V3'), ('left', 18, 'IO13', 'ST1_ADC'),
         ('right', 25, 'IO22', 'SCL'), ('right', 27, 'IO21', 'SDA'), ('right', 29, 'IO17', 'SPD_OUT'), ('right', 31, 'IO16', 'STP_OUT'),
         ('right', 35, '5V', '+5V'), ('right', 33, 'GND', 'GND')], w=2.6, spacing=0.7)
     # CCS
